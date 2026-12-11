@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>허브 블렌딩 도감</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference, calm and botanical
+   IDEA an herbalist's drawer cabinet: one labelled drawer card per herb, a temperature ruler on the shelf top
+   PICTURE growing-temperature ruler: each herb's optimal and possible range on one 0~40°C scale
+   COLOUR leaf green ground band, white page, lavender accent for cautions, chamomile yellow for optimal range
+   TYPE Gowun Batang 700 + Noto Sans KR
+   LAYOUT green band with title and search, ruler beneath full width, chips, card grid; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1811);--ink:light-dark(#13241a,#e6efe8);--mute:light-dark(#4d6255,#a9bcae);--band:light-dark(#1f5a36,#122a1b);--leaf:light-dark(#2c7a47,#74c892);--soft:light-dark(#eef6f0,#16261c);--line:light-dark(#d5e3d9,#2a3f30);--lav:light-dark(#6a4fb8,#bba8f2);--lavs:light-dark(#f1ecfb,#221c33);--sun:light-dark(#f0b400,#e8b730);--suns:light-dark(#fdf3cf,#3a3112)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--leaf)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#f3faf5}
+.top h1{font:700 clamp(32px,5vw,48px)/1.1 "Gowun Batang",serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0 0 20px;max-width:62ch;color:#cfe6d6}
+.sr{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#q{flex:1 1 280px;font:16px "Noto Sans KR",sans-serif;padding:12px 16px;border-radius:12px;border:2px solid transparent;background:#fff;color:#13241a;min-height:48px}
+#q:focus{outline:none;border-color:var(--sun)}
+#clr{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid #9cc7aa;background:transparent;color:#f3faf5;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.cnt{color:#cfe6d6;font-size:14px}
+.nav{display:flex;gap:14px;overflow-x:auto;margin-top:18px;font-size:14px}
+.nav a{color:#e8f4ec;flex:none;white-space:nowrap}
+h2{font:700 clamp(24px,3vw,30px)/1.2 "Gowun Batang",serif;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.ruler{border:1px solid var(--line);border-radius:16px;padding:18px clamp(12px,2vw,24px);background:var(--soft)}
+.rrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 9em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.rrow:last-child{border-bottom:0}
+.rrow b{font-weight:600}
+.track{position:relative;height:22px;border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%)}
+.pos{position:absolute;top:5px;height:12px;border-radius:6px;background:color-mix(in srgb,var(--leaf) 30%,transparent)}
+.opt{position:absolute;top:0;height:22px;border-radius:6px;background:var(--sun)}
+.rv{font-size:14px;color:var(--mute);white-space:nowrap;text-align:right}
+.axis{display:grid;grid-template-columns:7.5em minmax(0,1fr) 9em;gap:12px;font-size:13px;color:var(--mute)}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:10px}
+.leg i{display:inline-block;width:22px;height:12px;border-radius:6px;vertical-align:-1px;margin-right:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chips span{font-size:14px;color:var(--mute);align-self:center;margin-right:4px;width:4.5em}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px "Noto Sans KR",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:var(--bg)}
+.chip.c[aria-pressed=true]{background:var(--lav);border-color:var(--lav)}
+.chip:focus-visible,#clr:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.ch{padding:16px 18px 12px;background:var(--soft);border-bottom:1px solid var(--line)}
+.ch h3{font:700 24px/1.2 "Gowun Batang",serif;margin:0}
+.ch em{font-style:italic;color:var(--mute);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;padding:2px 10px;border-radius:12px;background:var(--suns)}
+.tag.c{background:var(--lavs);color:var(--lav)}
+.cb{padding:14px 18px 18px;display:grid;gap:10px;font-size:15px}
+.cb h4{margin:0;font-size:14px;color:var(--leaf)}
+.cb h4.c{color:var(--lav)}
+.cb p{margin:2px 0 0}
+.cb ul{margin:2px 0 0;padding-left:18px}
+.src{color:var(--mute);font-size:13px}
+.facts{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.facts b{font-weight:600}
+mark{background:var(--sun);color:#13241a;border-radius:3px;padding:0 2px}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:16px;color:var(--mute);text-align:center}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.nw{white-space:nowrap}
+.check li{margin:6px 0}
+.alt{background:var(--soft)}
+.srcs h3{font-size:16px;margin:18px 0 6px}
+.srcs ul{margin:0;padding-left:18px;font-size:14px}
+.srcs li{margin:4px 0}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.rrow,.axis{grid-template-columns:5.5em minmax(0,1fr)}.rv{grid-column:2;text-align:left;margin-top:-4px}.axis div:nth-child(3){display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute);font-size:13px}.chips span{width:100%}}
+@media(prefers-reduced-motion:no-preference){.opt{transition:opacity .2s}.rrow.dim .opt{opacity:.25}}
+.rrow.dim{opacity:.45}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>허브 블렌딩 도감</h1>
+<p>허브 8가지의 특장점, 유의사항, 생장 온도, 판매 가격을 한곳에 모았어요. 검색하거나 목적과 주의사항으로 골라 보세요.</p>
+<div class="sr"><label for="q" class="cnt" style="width:100%">허브 이름, 증상, 약 이름 등으로 검색</label><input id="q" type="search" placeholder="예: 수면, 혈압, 임신, 와파린" autocomplete="off"><button id="clr" type="button">초기화</button></div>
+<div class="nav scroll"><a href="#temp">생장 온도</a><a href="#herbs">허브 카드</a><a href="#combo">조합 예시</a><a href="#brew">우리는 법</a><a href="#check">체크리스트</a><a href="#sources">출처</a></div>
+</div></header>
+
+<section class="band" id="temp"><div class="wrap">
+<h2>잘 자라는 온도는 허브마다 달라요</h2>
+<p class="sub">FAO 작물 데이터베이스(Ecocrop) 기준이에요. 루이보스는 숫자 자료를 찾지 못했어요.</p>
+<div class="ruler"><div id="rows"></div>
+<div class="axis"><div></div><div><span>0°C</span><span>10</span><span>20</span><span>30</span><span>40°C</span></div><div></div></div>
+<div class="leg"><span><i style="background:var(--sun)"></i>최적 범위</span><span><i style="background:color-mix(in srgb,var(--leaf) 30%,transparent)"></i>자랄 수 있는 범위</span></div>
+</div></div></section>
+
+<section class="band" id="herbs" style="padding-top:0"><div class="wrap">
+<h2>허브 카드</h2>
+<p class="sub" id="count"></p>
+<div class="chips" id="pf"><span>목적</span></div>
+<div class="chips" id="cf"><span>주의</span></div>
+<div class="grid" id="grid"></div>
+<p class="note">건강 관련 내용은 자료가 보고한 내용을 옮긴 것이고 의학적 조언이 아니에요. 가격은 2026년 12월 11일 온라인몰에서 본 값이라 바뀔 수 있어요. 사진은 위키미디어 공용 링크로 열려요.</p>
+</div></section>
+
+<section class="band alt" id="combo"><div class="wrap two">
+<div><h2>조합 예시</h2><p class="sub">순한 베이스에 강한 허브를 조금 더하고, 재료는 3~5가지로 맞춰요.</p>
+<div class="scroll"><table class="stack" id="ctab"><thead><tr><th>목적</th><th>조합</th><th>출처</th></tr></thead><tbody></tbody></table></div></div>
+<div id="brew"><h2>우리는 온도와 시간</h2><p class="sub">BrewTea 우리기 가이드(2025-02) 기준이에요.</p>
+<div class="scroll"><table id="btab"><thead><tr><th>허브</th><th>온도</th><th>시간</th></tr></thead><tbody></tbody></table></div>
+<p class="note">히비스커스를 혈압 연구처럼 쓸 때는 20분 달였어요(2026-10). 생강은 얇게 썰거나 갈아서 우려요.</p></div>
+</div></section>
+
+<section class="band" id="check"><div class="wrap two">
+<div><h2>블렌딩 기본 원칙</h2><ol class="check" id="rules"></ol></div>
+<div><h2>마시기 전 체크리스트</h2><ul class="check" id="chk"></ul></div>
+</div></section>
+
+<section class="band alt srcs" id="sources"><div class="wrap">
+<h2>출처</h2><p class="sub">2026년 12월 11일 기준으로 정리했어요. 노션 페이지와 같은 출처예요.</p>
+<div id="slist"></div>
+</div></section>
+
+<script>
+{
+const H=[
+{n:'캐모마일',s:'Matricaria chamomilla',p:['수면','불안·스트레스'],c:['알레르기','약물 상호작용','임신·수유','호르몬'],
+g:['임상시험 10건(772명) 메타분석에서 수면의 질 점수가 좋아졌고, 특히 자다 깨는 횟수가 줄었어요. 수면 시간과 효율은 차이가 없었어요. [Complementary Therapies in Medicine, 2024-09]','2026년 전문가 합의 논문이 스트레스 완화 허브로 꼽았어요. [Cureus, 2026-11-05]'],
+l:['미국 NCCIH는 수면 근거가 매우 제한적이고 불안 효과도 예비 수준이라고 봐요. [NCCIH, 2024-11]'],
+w:['돼지풀·국화·금잔화·데이지 같은 국화과 알레르기가 있으면 반응이 나기 쉬워요.','와파린, 간에서 대사되는 약, 진정제와 상호작용할 수 있어요.','에스트로겐처럼 작용할 수 있어 피임약 효과나 호르몬 민감성 질환에 영향을 줄 가능성이 제기됐어요. [NCCIH, 2024-11]','임신 중에는 많은 양을 피하라는 자료가 있어요. [Pregnancy Birth Baby, 2025-03]'],
+t:[19,25,6,30],tn:'쉬는 시기 영하 5°C, 어린 시기 0°C에서 죽을 수 있어요. 씨앗·모종은 15~20°C에 심어요(농촌진흥청, 2020년 4월 무렵).',
+pr:'쌍계명차 티백 0.5g×100개(50g) 12,000원, 10g당 2,400원 [마켓컬리]',img:'https://commons.wikimedia.org/wiki/Category:Matricaria_chamomilla'},
+{n:'페퍼민트',s:'Mentha × piperita',p:['소화','상쾌함'],c:['위식도 역류','임신·수유','원료 위생'],
+g:['청량감을 주는 소화 블렌드의 핵심 재료예요. [BrewTea, 2025-02]','2025년 리뷰에서 페퍼민트 오일과 생강이 기능성 소화불량·과민성 장증후군 증상을 개선했어요. 저자 일부가 허브 회사와 이해관계가 있어요. [Digestive and Liver Disease, 2025-09]'],
+l:['과민성 장증후군 근거는 장용성 오일 캡슐 기준이고, 잎차의 근거는 부족해요. [NCCIH, 2025-05]'],
+w:['속쓰림이 생길 수 있고 위식도 역류를 키울 수 있어요. [NCCIH 2025-05 / 코메디닷컴 2025-02-18]','많은 양을 오래 마신 경우의 안전성은 몰라요. 임신 중 약용량은 근거가 부족해요. [NCCIH, 2025-05]','2026년 7월 미국에서 벌크 페퍼민트 분말이 살모넬라로 최고 위험 등급 회수됐어요. 원료 위생을 확인하세요. [The Healthy, 2026-07-13]'],
+t:[15,25,4,35],tn:'쉬는 시기 영하 8°C, 어린 시기 0°C에서 죽을 수 있어요.',
+pr:'쌍계명차 티백 0.5g×100개(50g) 12,000원, 10g당 2,400원 [마켓컬리]',img:'https://commons.wikimedia.org/wiki/Category:Mentha_%C3%97_piperita'},
+{n:'라벤더',s:'Lavandula angustifolia',p:['불안·스트레스','수면'],c:['알레르기','약물 상호작용','졸음'],
+g:['라벤더 오일 캡슐(실렉산 80mg/일)이 불안을 줄였고, 노인이 라벤더 차 2g을 하루 2번 4주 마셨을 때 불안·우울 점수가 낮아졌어요. [Food Science & Nutrition, 2025-09-22]','전문가 합의 논문이 수면 허브로 꼽았어요. [Cureus, 2026-11-05]'],
+l:['용량과 방법이 제각각이고 참가자가 적어 단독 불안 치료로 쓰기엔 이르다고 해요. [Food Science & Nutrition, 2025-09-22]'],
+w:['향 성분 리날룰은 오래 노출되면 알레르기를 일으킬 수 있어요.','에센셜 오일을 마시면 소량으로도 중독될 수 있어요. 먹는 형태는 상호작용 위험이 크고 졸음이 올 수 있어요. [Food Science & Nutrition, 2025-09-22]','많이 넣으면 비누 향이 나요. 88~93°C에서 3~5분 우려요. [BrewTea, 2025-02]'],
+t:[15,24,7,28],tn:'쉬는 시기 영하 15°C에서 죽을 수 있어요.',
+pr:'단품 가격은 찾지 못했어요. 국내산 라벤더가 든 평창라벤다팜 유기농 허브티 6종 세트가 25,000원(용량 미표시)이에요. [평창 온라인몰]',img:'https://commons.wikimedia.org/wiki/File:Lavandula_angustifolia_002.JPG'},
+{n:'레몬밤',s:'Melissa officinalis',p:['불안·스트레스','수면'],c:['약물 상호작용','갑상선'],
+g:['2026년 2월 리뷰에서 가장 일관된 근거는 불안·스트레스 완화였어요. 표준화 추출물 하루 400~500mg이 위약보다 효과가 컸어요. [Plants, 2026-02-19]','전문가 합의 논문이 수면 허브로 꼽았어요. [Cureus, 2026-11-05]'],
+l:['대부분 캡슐 추출물 시험이라 차와 다르고, 여러 성분을 섞은 시험이 많아요. [Plants, 2026-02-19]'],
+w:['보고된 부작용은 가벼운 위장 불편 정도였어요. [Plants, 2026-02-19]','갑상선 질환이 있거나 진정제를 먹는 경우 주의하라는 이야기가 흔해요. [일반 지식]'],
+t:[14,25,6,30],tn:'쉬는 시기엔 영하 20°C까지 견디지만 어린 시기엔 0°C에서 죽을 수 있어요.',
+pr:'녹차원 레몬밤 허브차 40티백 9,900원(약 40g) [SSG닷컴]. 국내산 유기농 30티백×15박스는 할인가 106,800원 [푸드스프링]',img:'https://commons.wikimedia.org/wiki/Category:Melissa_officinalis'},
+{n:'루이보스',s:'Aspalathus linearis',p:['무카페인 베이스'],c:['간','약물 상호작용','호르몬','원료 위생'],
+g:['카페인이 없고 오래 우려도 쓴맛이 거의 없어 블렌드 베이스로 좋아요. 시나몬·바닐라와 잘 어울려요. [BrewTea, 2025-02]','항산화 성분이 풍부하지만 사람 연구는 매우 적어요. [MSKCC, 2025-05-23]'],
+l:[],
+w:['매일 많이 마신 사람에게서 간 손상 사례 3건이 보고됐고, 끊은 뒤 회복됐어요.','하루 2L 넘게 마신 환자에게서 면역억제제 타크로리무스 농도가 떨어진 사례가 있어요.','에스트로겐 유사 활성이 있어 호르몬 민감성 암 환자는 주의하라고 해요. [MSKCC, 2025-05-23]','PA(피롤리지딘 알칼로이드)가 나올 수 있는 콩과 식물이라 검사 이력이 확인되는 제품을 고르세요. [AGES, 2026-04-30]'],
+t:null,tn:'숫자 자료는 찾지 못했어요. 남아공 세더버그 일대 핀보스 지대에서만 자라며, 겨울비가 오고 여름이 덥고 건조해요. 2070년까지 재배 적지가 49.8~88.7% 줄 수 있다는 연구가 있어요(케이프타운대, 2015).',
+pr:'오설록 루이보스 퓨어 티백 10개 16,500원(티백 1.8~2g, 표기 불일치) [마켓컬리]',img:'https://commons.wikimedia.org/wiki/Category:Aspalathus_linearis'},
+{n:'히비스커스',s:'Hibiscus sabdariffa',p:['혈압','상큼한 맛'],c:['약물 상호작용','임신·수유'],
+g:['임상시험 3건 재분석에서 배치마다 안토시아닌이 4배까지 달랐지만 혈압 효과는 비슷했고, 주된 성분을 히비스커스산으로 봤어요. 20분 달이면 더 우러나고 하루 2.5g부터 시작하자고 제안했어요. [Journal of Human Hypertension, 2026-10-06]','연구 18건 체계적 문헌고찰(사전 공개)에서 사람 연구 대부분이 혈압이 내려갔어요. [medRxiv, 2025-08]'],
+l:['작은 시험이 많고 쥐 연구 비중이 커요. [medRxiv, 2025-08]'],
+w:['쥐 실험에서 이뇨제와 함께 쓰면 탈수 위험이 있었고, 고지혈증약 심바스타틴 농도를 낮췄어요. 병용을 피하라고 해요.','찬물 추출물이 쥐 자궁을 수축시켜 임신 후기 주의가 필요해요. [medRxiv, 2025-08]','오래 우리면 신맛이 강해져요. [BrewTea, 2025-02]'],
+t:[24,32,10,36],tn:'꽃받침을 쓰는 로젤(var. sabdariffa) 기준이에요. 서리에 약한 열대 작물이에요.',
+pr:'스미스티 빅 히비스커스 2.73g×15개(41g) 27,000원 [마켓컬리]',img:'https://commons.wikimedia.org/wiki/Category:Hibiscus_sabdariffa'},
+{n:'생강',s:'Zingiber officinale',p:['소화','메스꺼움','따뜻함'],c:['약물 상호작용','혈액희석제','당뇨·혈압약'],
+g:['임신 중 메스꺼움을 위약보다 줄였다는 메타분석이 있어요. 비타민 B6와는 차이가 없거나 B6가 나았어요. 보고 용량은 하루 1~3g, 임신 중 메스꺼움엔 500~1,500mg(나눠서)이에요. [Frontiers in Pharmacology, 2025-07-30]','소화 증상 개선 근거도 있어요. [Digestive and Liver Disease, 2025-09]'],
+l:['포함된 시험들의 편향 위험이 높거나 중간이었어요. [Frontiers in Pharmacology, 2025-07-30]'],
+w:['부작용은 대부분 트림, 속쓰림, 졸음, 설사처럼 가벼웠어요.','혈액희석제·아스피린, 당뇨약, 혈압약과 함께 꾸준히 많이 마시면 출혈 위험이나 혈당·혈압에 영향을 줄 수 있어요. [Texas Health Resources, 2026-02-23]','100°C에서 10~15분 우려요. [BrewTea, 2025-02]'],
+t:[19,29,13,35],tn:'저장은 12~14°C가 알맞고 10°C 이하에선 썩고 18°C 이상이면 싹이 터요(농사로).',
+pr:'국산 생강 소매 1kg 11,699원, 도매 10kg 67,000원 [KAMIS 2026-12-10 조사, 시세닷컴]',img:'https://commons.wikimedia.org/wiki/Category:Zingiber_officinale'},
+{n:'로즈메리',s:'Salvia rosmarinus',p:['인지·집중','상쾌함'],c:['임신·수유','뇌전증'],
+g:['건강한 성인 20명이 로즈메리 추출물 음료를 마신 뒤 단기적으로 인지 기능에 도움이 될 수 있다는 결과가 나왔어요. 대조군 없는 소규모 연구예요. [Nutritional Neuroscience, 2024-07]','2026년 음료 트렌드의 허브 노트 재료로 꼽혀요. [Restobiz, 2026-04-21]'],
+l:['최근 3년 안에 로즈메리 차 안전성을 따로 다룬 자료는 찾지 못했어요.'],
+w:['임신 중 다량 섭취, 뇌전증 병력이 있을 때 주의하라는 이야기가 흔해요. [일반 지식]','향이 강해 블렌드에는 소량만 넣어요. [일반 지식]'],
+t:[18,30,8,38],tn:'',
+pr:'녹차원 로즈마리 허브차 20티백 4,990원 [SSG닷컴]. 국내산 로즈마리 12g 1,980원(생잎·건조 여부 미확인) [SSG닷컴]',img:'https://commons.wikimedia.org/wiki/Category:Salvia_rosmarinus'}
+];
+const C=[['수면','캐모마일 + 라벤더(소량) + 레몬밤','BrewTea 2025, 브라보 2024, Cureus 2026-11'],['소화','페퍼민트 + 생강 + 펜넬','BrewTea 2025'],['면역·따뜻함','생강 + 레몬그라스','BrewTea 2025'],['상큼한 아이스티','히비스커스 + 로즈힙 + 말린 베리','BrewTea 2025, 브라보 2024'],['커피 대용','우엉 + 민들레 뿌리','브라보 2024'],['디저트풍 무카페인','루이보스 + 시나몬 + 바닐라','BrewTea 2025, Alveus 2026-01'],['저녁 애플차이','캐모마일 + 린덴 + 레몬밤 + 사과 + 시나몬 + 루이보스','Pukka 2026-03']];
+const B=[['캐모마일','93~100°C','5~7분, 뚜껑 덮기'],['페퍼민트','100°C','5~7분'],['루이보스','100°C','5~7분'],['히비스커스','93~100°C','5~10분'],['생강','100°C','10~15분'],['라벤더','88~93°C','3~5분']];
+const R=['목적을 먼저 정해요. 주작용·보조·쓴맛 잡기·균형 역할로 나눠요. [사유 티, 2026-06]','순한 베이스(루이보스·캐모마일)에 강한 허브(라벤더·로즈메리)를 조금만 더해요. [비건뉴스 2026-10, BrewTea]','재료는 3~5가지 정도로 맞춰요. [Restobiz, 2026-04]','물 양과 시간은 고정하고 비율만 바꿔 비교하고, 좋은 배합은 기록해요. [비건뉴스, 2026-10]','진정용과 각성용을 섞기보다 비슷한 효과끼리 묶어요. [백세시대, 2022]','밀폐해 서늘하고 어두운 곳에 두고 6~12개월 안에 써요. [BrewTea]'];
+const K=['복용 중인 약(혈액희석제, 혈압약, 이뇨제, 고지혈증약, 당뇨약, 수면제·신경안정제, 면역억제제, 피임약)이 있으면 의사·약사와 먼저 상의하기','임신·수유 중이면 하루 2잔 정도로, 같은 허브만 계속 마시지 않기','국화과(캐모마일 등)와 라벤더 향 성분 알레르기 확인하기','한 가지 차를 매일 아주 많이 마시지 않기(루이보스 간 손상 사례)','영아·어린이에게 줄 때는 먼저 의사와 상의하기','검사 이력·원산지가 확인되는 원료 고르기(PA, 살모넬라 회수 사례)','허브차는 약을 대신하지 않아요'];
+const S=[['최근 6개월 (2026-06-11 이후)',[['사유 티 뉴스레터, 독일 약용차 블렌딩','https://maily.so/sayu.tea/posts/92zekqv7zep','2026-06-15'],['The Healthy, FDA 페퍼민트 원료 회수','https://www.thehealthy.com/news/tea-recall-highest-fda-risk-level-2026/','2026-07-13'],['CAFIA, 어린이 허브차 PA 경고','https://www.szpi.gov.cz/en/article/consumer-warning-pyrrolizidine-alkaloids-in-children-s-herbal-teas.aspx','2026-08-25'],['Journal of Human Hypertension, 히비스커스','https://strathprints.strath.ac.uk/97488/','2026-10-06'],['비건뉴스, 허브차 두 종류 섞기','https://www.vegannews.co.kr/news/article.html?no=396409','2026-10-24'],['Cureus, 스트레스·수면 허브 전문가 합의','https://assets.cureus.com/uploads/original_article/pdf/539558/20261205-1729069-837l3t.pdf','2026-11-05']]],
+['3년 이내 (2023-12~2026-06)',[['브라보 마이 라이프, 티 블렌딩','https://bravo.etoday.co.kr/view/atc_view/15124','2024-01-23'],['Nutritional Neuroscience, 로즈메리와 뇌파','https://pubmed.ncbi.nlm.nih.gov/38970803/','2024-07-06'],['Food Science & Nutrition, 차·허브 음료 리뷰','https://pmc.ncbi.nlm.nih.gov/articles/PMC11521711/','2024-07-21'],['Complementary Therapies in Medicine, 캐모마일 메타분석','https://doaj.org/article/e8c50be3526a4d56837aa697a826ec48','2024-09'],['NCCIH, 캐모마일','https://www.nccih.nih.gov/health/chamomile','2024-11'],['BrewTea, 허브티 우리기 가이드','https://brewtea.app/ko/blog/herbal-tea-brewing-guide','2025-02-05'],['코메디닷컴, 페퍼민트 차','https://kormedi.com/?p=2698828','2025-02-18'],['Pregnancy Birth Baby, 임신 중 허브티','https://www.pregnancybirthbaby.org.au/herbal-teas-during-pregnancy-and-breastfeeding','2025-03'],['NCCIH, 페퍼민트 오일','https://www.nccih.nih.gov/health/peppermint-oil','2025-05'],['MSKCC, 루이보스 차','https://www.mskcc.org/cancer-care/integrative-medicine/herbs/rooibos-tea','2025-05-23'],['Tea & Coffee Trade Journal, 허브차 시장','https://www.teaandcoffee.net/feature/37129/herbal-botanical-tea-a-flourishing-sector-but-not-without-challenges/','2025-07-04'],['Frontiers in Pharmacology, 생강','https://www.frontiersin.org/journals/pharmacology/articles/10.3389/fphar.2025.1619655/full','2025-07-30'],['medRxiv, 히비스커스 혈압 문헌고찰','https://www.medrxiv.org/content/10.1101/2025.08.01.25332612.full.pdf','2025-08'],['Digestive and Liver Disease, 소화기 허브 리뷰','https://pubmed.ncbi.nlm.nih.gov/40713393/','2025-09'],['Food Science & Nutrition, 라벤더 리뷰','https://pmc.ncbi.nlm.nih.gov/articles/PMC12454915/','2025-09-22'],['Plants, 레몬밤 리뷰','https://pmc.ncbi.nlm.nih.gov/articles/PMC12944213/','2026-02-19'],['Texas Health Resources, 약에 영향을 주는 허브티','https://www.texashealth.org/areyouawellbeing/Health-and-Well-Being/Herbal-Teas-That-Can-Affect-Your-Medications','2026-02-23'],['Restobiz, 2026 맛 트렌드','https://www.restobiz.ca/2026s-biggest-taste-trends-play-into-tea-strengths/','2026-04-21'],['AGES, 허브차 PA 모니터링','https://www.ages.at/en/research/wissen-aktuell/detail/pyrrolizidinalkaloide-in-kraeutertees-monitoring','2026-04-30']]],
+['생장 온도·가격 (2026-12-11 확인)',[['FAO Ecocrop, 캐모마일','https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=7637',''],['FAO Ecocrop, 페퍼민트','https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2099',''],['FAO Ecocrop, 라벤더','https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=7172',''],['FAO Ecocrop, 레몬밤','https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2340',''],['FAO Ecocrop, 로젤','https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=6708',''],['FAO Ecocrop, 생강','https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2177',''],['FAO Ecocrop, 로즈메리','https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=9326',''],['케이프타운대 박사논문, 루이보스와 기후','https://open.uct.ac.za/handle/11427/15585','2015'],['농사로, 생강 저장','https://www.rda.go.kr/middlePopOpenPopNongsaroDBView.do?no=1060',''],['마켓컬리, 쌍계명차 캐모마일·페퍼민트','https://www.kurly.com/goods/1002104371',''],['마켓컬리, 오설록 루이보스','https://www.kurly.com/goods/5099111',''],['마켓컬리, 스미스티 히비스커스','https://www.kurly.com/goods/1000814822',''],['SSG닷컴, 녹차원 레몬밤','https://www.ssg.com/item/itemView.ssg?itemId=1000033301306',''],['SSG닷컴, 녹차원 로즈마리','https://www.ssg.com/item/itemView.ssg?itemId=1000014110733',''],['평창 온라인몰, 허브티 6종 세트','https://m.gwpc-mall.com/goods/view?no=32892',''],['시세닷컴, 생강 시세(KAMIS)','https://www.xn--vj4b13a.com/produce/ginger/','2026-12-10']]]];
+
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let q='',fp=new Set(),fc=new Set();
+const hl=t=>{const e=esc(t);if(!q)return e;const k=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return e.replace(new RegExp(k,'gi'),m=>'<mark>'+m+'</mark>')};
+const txt=h=>[h.n,h.s,...h.p,...h.c,...h.g,...h.l,...h.w,h.tn,h.pr].join(' ').toLowerCase();
+const sp=t=>{const m=t.match(/^(.*?)\s*(\[[^\]]+\])$/);return m?hl(m[1])+' <span class="src">'+hl(m[2])+'</span>':hl(t)};
+const pct=v=>v/40*100;
+const P=[...new Set(H.flatMap(h=>h.p))],Q=[...new Set(H.flatMap(h=>h.c))];
+const pf=document.getElementById('pf'),cf=document.getElementById('cf');
+pf.insertAdjacentHTML('beforeend',P.map(x=>`<button type="button" class="chip" aria-pressed="false" data-v="${esc(x)}">${esc(x)}</button>`).join(''));
+cf.insertAdjacentHTML('beforeend',Q.map(x=>`<button type="button" class="chip c" aria-pressed="false" data-v="${esc(x)}">${esc(x)}</button>`).join(''));
+const match=h=>(!q||txt(h).includes(q.toLowerCase()))&&[...fp].every(x=>h.p.includes(x))&&[...fc].every(x=>h.c.includes(x));
+function draw(){
+ const vis=H.filter(match);
+ document.getElementById('count').textContent=vis.length===H.length?'허브 8가지예요. 카드마다 특장점, 유의사항, 생장 온도, 가격이 있어요.':`허브 ${vis.length}가지가 조건에 맞아요.`;
+ document.getElementById('rows').innerHTML=H.map(h=>{const on=vis.includes(h);if(!h.t)return `<div class="rrow${on?'':' dim'}"><b>${esc(h.n)}</b><div class="track"></div><span class="rv">자료 없음</span></div>`;const[a,b,c,d]=h.t;return `<div class="rrow${on?'':' dim'}"><b>${esc(h.n)}</b><div class="track"><div class="pos" style="left:${pct(c)}%;width:${pct(d-c)}%"></div><div class="opt" style="left:${pct(a)}%;width:${pct(b-a)}%"></div></div><span class="rv">최적 ${a}~${b}°C</span></div>`}).join('');
+ document.getElementById('grid').innerHTML=vis.length?vis.map(h=>`<article class="card"><div class="ch"><h3>${hl(h.n)}</h3><em>${hl(h.s)}</em><div class="tags">${h.p.map(x=>`<span class="tag">${hl(x)}</span>`).join('')}${h.c.map(x=>`<span class="tag c">${hl(x)}</span>`).join('')}</div></div><div class="cb"><div><h4>특장점</h4><ul>${h.g.map(x=>`<li>${sp(x)}</li>`).join('')}</ul></div>${h.l.length?`<div><h4>근거의 한계</h4><ul>${h.l.map(x=>`<li>${sp(x)}</li>`).join('')}</ul></div>`:''}<div><h4 class="c">유의사항</h4><ul>${h.w.map(x=>`<li>${sp(x)}</li>`).join('')}</ul></div><div class="facts"><div><b>생장 온도</b> ${h.t?`최적 ${h.t[0]}~${h.t[1]}°C, 가능 ${h.t[2]}~${h.t[3]}°C. `:''}${hl(h.tn)} <span class="src">[FAO Ecocrop 등]</span></div><div><b>판매 가격</b> ${sp(h.pr)}</div><div><b>사진</b> <a href="${esc(h.img)}" target="_blank" rel="noopener">위키미디어 공용에서 보기</a></div></div></div></article>`).join(''):'<div class="empty">맞는 허브가 없어요. 검색어나 필터를 줄여 보세요.</div>';
+ document.querySelector('#ctab tbody').innerHTML=C.filter(r=>!q||r.join(' ').toLowerCase().includes(q.toLowerCase())||!vis.length).map(r=>`<tr><td>${hl(r[0])}</td><td>${hl(r[1])}</td><td class="src">${hl(r[2])}</td></tr>`).join('')||'<tr><td colspan="3" class="src">검색어와 맞는 조합이 없어요.</td></tr>';
+}
+document.querySelector('#btab tbody').innerHTML=B.map(r=>`<tr><td>${esc(r[0])}</td><td class="nw">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+document.getElementById('rules').innerHTML=R.map(x=>`<li>${sp(x)}</li>`).join('');
+document.getElementById('chk').innerHTML=K.map(x=>`<li>${esc(x)}</li>`).join('');
+document.getElementById('slist').innerHTML=S.map(([t,l])=>`<h3>${esc(t)}</h3><ul>${l.map(([a,u,d])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a>${d?' · '+esc(d):''}</li>`).join('')}</ul>`).join('');
+const inp=document.getElementById('q');
+inp.addEventListener('input',()=>{q=inp.value.trim();draw()});
+for(const [box,set] of [[pf,fp],[cf,fc]])box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);b.setAttribute('aria-pressed',set.has(v));draw()});
+document.getElementById('clr').addEventListener('click',()=>{inp.value='';q='';fp.clear();fc.clear();document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed','false'));draw()});
+draw();
+}
+</script>
+</body>
+</html>
